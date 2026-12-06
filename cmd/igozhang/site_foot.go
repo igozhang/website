@@ -67,6 +67,7 @@ a.phrase-next:visited{color:var(--accent)}
 .site-foot-links-nav{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:flex-start;gap:.15rem .05rem;min-width:0}
 .site-foot-links-nav a{color:var(--accent);text-decoration:none;padding:.12rem .35rem;border-radius:4px}
 .site-foot-links-nav a:hover{text-decoration:underline;background:rgba(61,107,74,.08)}
+.site-foot-links-nav .foot-link-text{color:var(--muted);padding:.12rem .35rem}
 .site-foot-links-nav .sep{color:var(--muted);user-select:none;padding:0 .12rem;font-size:.78rem;opacity:.7}
 .site-foot-visitor{justify-self:end;max-width:100%;font-size:.76rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:.01em;padding:.1rem 0;opacity:.9}
 @container (max-width:30rem){

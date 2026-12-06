@@ -244,7 +244,7 @@
 - **`ip-whitelist.conf`**：精确 IPv4/IPv6；空不限制；非空时仅放行 `/ops`、`/igoadmin`、`/fs`、`/api/auth/*`。ZIP 导入后立即重载；直接改文件须重启 Pod。
 - **`user-access.log`**：访客 JSON 行日志；独立轮转（见上表）。
 - **Favicon（文件）**：在 `secret07/` 放置 **`favicon.png`** / **`favicon.jpg`** / **`favicon.jpeg`** 或 **`fav.*`**（同上后缀，文件名大小写不敏感）。单文件 **≤ 100K**，超出则**忽略**并回退默认图标。全站 `<link rel="icon">` 与 MP3 锁屏占位图会改用该文件（经 **`/favicon.png`** 等路径提供）；**无可用文件时**仍用内嵌 SVG + 生成的 **`/favicon.png`**。多文件同时存在时：**`favicon` 优先于 `fav`**，同 stem 下 **`png` > `jpeg` > `jpg`**。替换文件后刷新页面即可，无需重启 Pod。
-- **`[footer]`**：`gomoku`、`xiangqi`、`texas`、`max_links`、`link = 文字 | URL`（可重复多行）。
+- **`[footer]`**：`gomoku`、`xiangqi`、`texas`、`max_links`、`link = 文字 | URL`（可重复多行；无 `|`、URL 为空或非法时仅显示文字）。
 - **德扑牌背（文件）**：在 `secret07/` 放置 **`texas.png`** / **`texas.jpg`** / **`texas.jpeg`**（单文件 **≤ 150K**）。经 **`/texas-card-back.*`** 提供；无可用文件时页面用 Canvas 花纹牌背。
 - 五子棋页面由内嵌 **`gomoku.html`** 提供（随二进制更新）；若曾放置 **`secret07/gomoku.html`** 旧版覆盖，请删除以免沿用过期逻辑。
 

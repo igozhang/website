@@ -45,6 +45,53 @@ func TestParseOpsConfigExample(t *testing.T) {
 	}
 }
 
+func TestParseOpsConfig_FooterTextOnlyLinks(t *testing.T) {
+	s, err := parseOpsConfig(`[footer]
+max_links = 6
+link = igozhang.cn
+link = only text |
+link = with url | https://example.com
+link = | https://empty-text.example
+link = bad | javascript:alert(1)
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(s.footerLinks) != 4 {
+		t.Fatalf("want 4 links, got %+v", s.footerLinks)
+	}
+	if s.footerLinks[0].Text != "igozhang.cn" || s.footerLinks[0].Href != "" {
+		t.Fatalf("text-only: %+v", s.footerLinks[0])
+	}
+	if s.footerLinks[1].Text != "only text" || s.footerLinks[1].Href != "" {
+		t.Fatalf("empty href: %+v", s.footerLinks[1])
+	}
+	if s.footerLinks[2].Text != "with url" || s.footerLinks[2].Href != "https://example.com" {
+		t.Fatalf("with url: %+v", s.footerLinks[2])
+	}
+	if s.footerLinks[3].Text != "bad" || s.footerLinks[3].Href != "" {
+		t.Fatalf("unsafe href demote: %+v", s.footerLinks[3])
+	}
+}
+
+func TestParseFooterLinkValue(t *testing.T) {
+	cases := []struct {
+		in, text, href string
+	}{
+		{"igozhang.cn", "igozhang.cn", ""},
+		{"igozhang.cn |", "igozhang.cn", ""},
+		{"igozhang.cn | https://igozhang.cn", "igozhang.cn", "https://igozhang.cn"},
+		{"  a  |  /fs  ", "a", "/fs"},
+		{"| https://x.com", "", "https://x.com"},
+	}
+	for _, c := range cases {
+		text, href := parseFooterLinkValue(c.in)
+		if text != c.text || href != c.href {
+			t.Fatalf("%q => (%q,%q), want (%q,%q)", c.in, text, href, c.text, c.href)
+		}
+	}
+}
+
 func TestParseOpsConfig_BeijingOffsetHours(t *testing.T) {
 	s, err := parseOpsConfig("[site]\nbeijing_offset_hours = -1\n")
 	if err != nil {

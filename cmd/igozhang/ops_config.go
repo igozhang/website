@@ -513,12 +513,9 @@ func parseOpsConfig(text string) (opsSnapshot, error) {
 					return s, err
 				}
 			case "link":
-				parts := strings.Split(val, "|")
-				if len(parts) >= 2 {
-					footerLinks = append(footerLinks, footerLink{
-						Text: strings.TrimSpace(parts[0]),
-						Href: strings.TrimSpace(parts[1]),
-					})
+				text, href := parseFooterLinkValue(val)
+				if text != "" {
+					footerLinks = append(footerLinks, footerLink{Text: text, Href: href})
 				}
 			}
 		case "stash":
@@ -927,6 +924,14 @@ func (e *opsConfigError) Error() string {
 	return opsConfigName + ": " + e.key + ": " + e.err.Error()
 }
 
+// parseFooterLinkValue 解析「文字 | URL」；无 | 或 URL 为空时视为纯文字（href 空）。
+func parseFooterLinkValue(val string) (text, href string) {
+	if i := strings.Index(val, "|"); i >= 0 {
+		return strings.TrimSpace(val[:i]), strings.TrimSpace(val[i+1:])
+	}
+	return strings.TrimSpace(val), ""
+}
+
 func sanitizeFooterLinks(in []footerLink, max int) []footerLink {
 	out := make([]footerLink, 0, len(in))
 	for _, l := range in {
@@ -935,11 +940,12 @@ func sanitizeFooterLinks(in []footerLink, max int) []footerLink {
 		}
 		text := strings.TrimSpace(l.Text)
 		href := strings.TrimSpace(l.Href)
-		if text == "" || href == "" {
+		if text == "" {
 			continue
 		}
-		if !isSafeFooterHref(href) {
-			continue
+		// 非法 URL 不丢弃文字，退化为纯文字项（与「无链接文字」一致）。
+		if href != "" && !isSafeFooterHref(href) {
+			href = ""
 		}
 		out = append(out, footerLink{Text: text, Href: href})
 	}

@@ -52,20 +52,32 @@ window.__fsSiteFootInit=function(base){
     if(!nav) return;
     nav.textContent="";
     if(!links||!links.length) return;
-    links.forEach(function(l, idx){
-      if(idx>0){
+    var shown=0;
+    links.forEach(function(l){
+      var text=String((l&&l.text)||"").trim();
+      var href=String((l&&l.href)||"").trim();
+      if(!text) return;
+      if(shown>0){
         var sep=document.createElement("span");
         sep.className="sep";
         sep.textContent="·";
         sep.setAttribute("aria-hidden","true");
         nav.appendChild(sep);
       }
-      var a=document.createElement("a");
-      a.href=footResolveHref(l.href);
-      a.target="_blank";
-      a.rel="noopener noreferrer";
-      a.textContent=l.text||l.href;
-      nav.appendChild(a);
+      if(href){
+        var a=document.createElement("a");
+        a.href=footResolveHref(href);
+        a.target="_blank";
+        a.rel="noopener noreferrer";
+        a.textContent=text;
+        nav.appendChild(a);
+      }else{
+        var span=document.createElement("span");
+        span.className="foot-link-text";
+        span.textContent=text;
+        nav.appendChild(span);
+      }
+      shown+=1;
     });
   }
   fetch(absRoot()+"/api/footer",{cache:"no-store"})
